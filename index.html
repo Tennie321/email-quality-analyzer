@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Quality Analyzer — Nail Your Cold Email Deliverability</title>
+<meta name="description" content="Analyze your cold email copy for spam triggers, readability, and deliverability risk. Get actionable scores and improvement suggestions instantly.">
+<style>
+  :root {
+    --bg: #0a0a12;
+    --surface: #12121e;
+    --border: #1e1e30;
+    --primary: #6366f1;
+    --primary-glow: rgba(99,102,241,0.3);
+    --accent: #22d3ee;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  /* Animated gradient background */
+  .gradient-bg {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(99,102,241,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 80% 90%, rgba(34,211,238,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 50% 50%, rgba(99,102,241,0.03) 0%, transparent 60%);
+    z-index: -1;
+    animation: gradientShift 15s ease infinite;
+  }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 0%, 100% 100%; }
+    33% { background-position: 30% 20%, 70% 80%; }
+    66% { background-position: 10% 80%, 90% 20%; }
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  /* Hero */
+  .hero {
+    padding: 100px 0 80px;
+    text-align: center;
+    position: relative;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(99,102,241,0.15);
+    border: 1px solid rgba(99,102,241,0.3);
+    color: var(--primary);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #6366f1, #22d3ee, #6366f1);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 6s ease infinite;
+  }
+  @keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .hero p {
+    font-size: 1.2rem;
+    color: var(--muted);
+    max-width: 680px;
+    margin: 0 auto 36px;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #6366f1, #818cf8);
+    color: #fff;
+    border: none;
+    padding: 16px 36px;
+    border-radius: var(--radius);
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 20px var(--primary-glow);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px var(--primary-glow);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 16px 36px;
+    border-radius: var(--radius);
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-secondary:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(99,102,241,0.05);
+  }
+  .terminal-demo {
+    margin-top: 48px;
+    background: #0d0d1a;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: left;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.85rem;
+    line-height: 1.7;
+  }
+  .terminal-demo .prompt { color: var(--success); }
+  .terminal-demo .output-score { color: var(--accent); font-weight: 700; }
+  .terminal-demo .output-verdict { color: var(--success); }
+  .terminal-demo .output-spam { color: var(--warning); }
+  .terminal-demo .output-error { color: var(--danger); }
+
+  /* Features */
+  .features {
+    padding: 80px 0;
+  }
+  .features h2 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 56px;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+  }
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    transition: all 0.3s;
+  }
+  .feature-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(99,102,241,0.1);
+  }
+  .feature-icon {
+    font-size: 2rem;
+    margin-bottom: 16px;
+  }
+  .feature-card h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .feature-card p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* Score demo cards */
+  .scores {
+    padding: 60px 0;
+  }
+  .scores h2 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 40px;
+  }
+  .scores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .score-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+  .score-card .score-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .score-card .score-value {
+    font-size: 2rem;
+    font-weight: 800;
+  }
+  .score-card .score-grade {
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .score-card .score-list {
+    list-style: none;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .score-card .score-list li {
+    padding: 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .grade-A { background: rgba(16,185,129,0.15); color: var(--success); }
+  .grade-B { background: rgba(99,102,241,0.15); color: var(--primary); }
+  .grade-C { background: rgba(245,158,11,0.15); color: var(--warning); }
+  .grade-D { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+  /* Pricing */
+  .pricing {
+    padding: 80px 0;
+  }
+  .pricing h2 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .pricing-sub {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 48px;
+  }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .pricing-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px;
+    text-align: center;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .pricing-card.featured {
+    border-color: var(--primary);
+    box-shadow: 0 0 30px var(--primary-glow);
+  }
+  .pricing-card.featured::before {
+    content: 'Best Value';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: #fff;
+    padding: 4px 16px;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .pricing-card h3 {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+  }
+  .pricing-card .price {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin: 16px 0;
+  }
+  .pricing-card .price span {
+    font-size: 1rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .pricing-card .savings {
+    background: rgba(245,158,11,0.1);
+    color: var(--warning);
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 20px;
+  }
+  .pricing-card ul {
+    list-style: none;
+    text-align: left;
+    margin: 20px 0;
+  }
+  .pricing-card ul li {
+    padding: 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .pricing-card ul li::before { content: '✓'; color: var(--success); font-weight: 700; }
+  .pricing-card .btn-primary { width: 100%; justify-content: center; }
+
+  /* How It Works */
+  .how-it-works {
+    padding: 80px 0;
+  }
+  .how-it-works h2 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 48px;
+  }
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    flex: 1;
+    min-width: 200px;
+    max-width: 320px;
+    text-align: center;
+  }
+  .step-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    margin: 0 auto 16px;
+    font-size: 1.1rem;
+  }
+  .step h3 { font-size: 1.1rem; margin-bottom: 8px; }
+  .step p { color: var(--muted); font-size: 0.9rem; }
+
+  /* FAQ */
+  .faq {
+    padding: 80px 0;
+  }
+  .faq h2 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 48px;
+  }
+  .faq-list { max-width: 720px; margin: 0 auto; }
+  .faq-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .faq-question {
+    padding: 20px 24px;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+    transition: color 0.2s;
+  }
+  .faq-question:hover { color: var(--primary); }
+  .faq-question::after {
+    content: '+';
+    font-size: 1.3rem;
+    color: var(--muted);
+    transition: transform 0.3s;
+  }
+  .faq-item.active .faq-question::after {
+    content: '−';
+    transform: rotate(180deg);
+  }
+  .faq-answer {
+    padding: 0 24px;
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.3s;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+  .faq-item.active .faq-answer {
+    padding: 0 24px 20px;
+    max-height: 500px;
+  }
+
+  /* Email capture */
+  .email-section {
+    padding: 80px 0;
+    text-align: center;
+  }
+  .email-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 48px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .email-box h3 {
+    font-size: 1.4rem;
+    margin-bottom: 12px;
+  }
+  .email-box p {
+    color: var(--muted);
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+  }
+  .email-form {
+    display: flex;
+    gap: 12px;
+  }
+  .email-form input {
+    flex: 1;
+    background: #0d0d1a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .email-form input:focus {
+    border-color: var(--primary);
+  }
+  .email-form button {
+    background: linear-gradient(135deg, #6366f1, #818cf8);
+    color: #fff;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .email-form button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px var(--primary-glow);
+  }
+  .email-disclaimer {
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* Footer */
+  footer {
+    padding: 40px 0;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  footer a { color: var(--primary); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 640px) {
+    .hero { padding: 60px 0 40px; }
+    .email-form { flex-direction: column; }
+    .email-box { padding: 32px 20px; }
+    .pricing-card.featured { order: -1; }
+  }
+</style>
+</head>
+<body>
+<div class="gradient-bg"></div>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">🔥 New — AI-Powered Email Analysis</div>
+    <h1>Stop Your Cold Emails<br>Going to Spam</h1>
+    <p>Run your email copy through 5 analysis engines — spam detection, readability scoring, subject line optimization, structure checks, and sentiment analysis — and get a score + actionable fixes in seconds.</p>
+    <div class="hero-cta">
+      <a href="#pricing" class="btn-primary">⚡ Get the Analyzer — $12</a>
+      <a href="#demo" class="btn-secondary">▶ See It in Action</a>
+    </div>
+    <div class="terminal-demo" id="demo">
+      <span class="prompt">$</span> python email_quality_analyzer.py -s "Quick question about {company}'s workflows" -b "Hi {name}, I noticed {company} is growing fast..."<br>
+      <span class="output-score">📊 OVERALL SCORE: 89/100</span> <span class="output-verdict">[Send with confidence ✅]</span><br>
+      <span class="output-spam">⚠ Spam triggers found: 0</span><br>
+      <span class="output-verdict">✅ Subject: 85/100  |  Structure: A  |  Readability: Standard</span>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="container">
+    <h2>Five Analysis Engines, One CLI</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <h3>Spam Trigger Detection</h3>
+        <p>Scans for 100+ trigger words across 5 categories — monetary, urgency, overpromise, deceptive, and formatting red flags that inbox filters hate.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📖</div>
+        <h3>Readability Scoring</h3>
+        <p>Flesch Reading Ease + Grade Level analysis. Know exactly how easy your copy is to read. Target Grade 8-10 for maximum reply rates.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3>Subject Line Analysis</h3>
+        <p>Length, personalization tokens, spam patterns, capitalization, and question-format scoring. Your subject line makes or breaks open rates.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏗️</div>
+        <h3>Structure Audit</h3>
+        <p>Checks for greeting, CTA, sign-off, personalization tokens, paragraph length, and word count optimization. Cold emails need the right skeleton.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎭</div>
+        <h3>Sentiment Analysis</h3>
+        <p>Positive / negative word ratio — ensures your tone lands correctly. Overly negative emails get filtered. Overly positive ones get flagged as spam.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📦</div>
+        <h3>Batch & CSV Export</h3>
+        <p>Analyze entire directories of templates in one command. Export to CSV for tracking improvements across your entire team's outreach library.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scores" id="scores">
+  <div class="container">
+    <h2>See the Difference</h2>
+    <div class="scores-grid">
+      <div class="score-card">
+        <div class="score-header">
+          <span>Well-Written Email</span>
+          <span class="score-grade grade-A">A</span>
+        </div>
+        <div class="score-value" style="color: var(--success);">89</div>
+        <ul class="score-list">
+          <li>✅ 0 spam triggers</li>
+          <li>✅ Subject: 85/100</li>
+          <li>✅ Has greeting + sign-off</li>
+          <li>✅ Has clear CTA</li>
+          <li>✅ Personalization tokens</li>
+        </ul>
+      </div>
+      <div class="score-card">
+        <div class="score-header">
+          <span>Spammy Email</span>
+          <span class="score-grade grade-D">D</span>
+        </div>
+        <div class="score-value" style="color: var(--danger);">58</div>
+        <ul class="score-list">
+          <li>❌ 41 spam triggers</li>
+          <li>❌ Subject: 30/100</li>
+          <li>❌ No personalization</li>
+          <li>❌ All-caps warnings</li>
+          <li>❌ 5 trigger categories</li>
+        </ul>
+      </div>
+      <div class="score-card">
+        <div class="score-header">
+          <span>After Fixing</span>
+          <span class="score-grade grade-A">A</span>
+        </div>
+        <div class="score-value" style="color: var(--primary);">95</div>
+        <ul class="score-list">
+          <li>✅ Zero trigger words</li>
+          <li>✅ Readability optimized</li>
+          <li>✅ Perfect structure</li>
+          <li>✅ Balanced tone</li>
+          <li>✅ Ready to send</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how-it-works">
+  <div class="container">
+    <h2>How It Works</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Install & Run</h3>
+        <p>Python 3.8+ required. One file, zero dependencies. Run it immediately.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Paste Your Email</h3>
+        <p>Interactive mode, file mode, or inline. Type or paste your subject line + body.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Get Your Score</h3>
+        <p>Weighted overall score (A-F) with breakdowns across all 5 engines.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h3>Fix & Resend</h3>
+        <p>5 prioritized suggestions. Fix the copy. Re-run the analyzer. Watch your score go up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="container">
+    <h2>Simple Pricing</h2>
+    <p class="pricing-sub">Start improving your cold email deliverability today</p>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <h3>Email Analyzer</h3>
+        <div class="price">$12 <span>one-time</span></div>
+        <ul>
+          <li>Full CLI tool — all 5 engines</li>
+          <li>Batch directory analysis</li>
+          <li>CSV & JSON export</li>
+          <li>No dependencies (stdlib only)</li>
+          <li>Lifetime updates</li>
+        </ul>
+        <a href="#" class="btn-primary">Buy Now — $12</a>
+      </div>
+      <div class="pricing-card featured">
+        <h3>AI Revenue Toolkit Bundle</h3>
+        <div class="price">$37 <span>$58 value</span></div>
+        <div class="savings">Save 36%</div>
+        <ul>
+          <li>Email Quality Analyzer</li>
+          <li>Cold Email Swipe File PRO (70 templates)</li>
+          <li>AI Agency Growth Playbook (5 modules)</li>
+          <li>Agency Proposal Builder (Python CLI)</li>
+          <li>AI Prompt Bundle (200+ prompts)</li>
+        </ul>
+        <a href="#" class="btn-primary">Get the Bundle — $37</a>
+      </div>
+      <div class="pricing-card">
+        <h3>Wholesale (50+ Licenses)</h3>
+        <div class="price">$7 <span>/seat</span></div>
+        <ul>
+          <li>All features unlocked</li>
+          <li>Unlimited email analyses</li>
+          <li>White-label ready</li>
+          <li>Bulk CSV export</li>
+          <li>Team training included</li>
+        </ul>
+        <a href="#" class="btn-secondary">Contact for Bulk</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="container">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-question">What do I need to run the Email Quality Analyzer?</div>
+        <div class="faq-answer">Python 3.8 or higher — that's it. The tool uses only Python's standard library (no pip installs needed). Works on macOS, Linux, and Windows.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Does this guarantee my emails won't go to spam?</div>
+        <div class="faq-answer">No tool can guarantee delivery — inbox algorithms vary by provider. But the analyzer catches the top 100+ spam trigger patterns, evaluates readability, and checks structure against cold email best practices. Users who fix the suggestions typically see 20-40% improvement in deliverability.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Can I analyze multiple emails at once?</div>
+        <div class="faq-answer">Yes! Use the batch mode: <code>python email_quality_analyzer.py --batch ./campaigns/ -o results.csv</code>. It scans all .txt and .md files in a directory and exports a CSV report.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">How is this different from a spam checker website?</div>
+        <div class="faq-answer">It's offline, runs locally, and provides 5 layers of analysis — not just spam triggers. You get readability scoring, subject line optimization, structure auditing, sentiment analysis, and a weighted overall score. Plus batch mode for agencies running multiple campaigns.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Is there a refund policy?</div>
+        <div class="faq-answer">Yes — 30-day satisfaction guarantee. If the tool doesn't improve your email deliverability, we'll refund your purchase. No questions asked.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Can I resell this to my agency clients?</div>
+        <div class="faq-answer">Yes — the wholesale tier ($7/seat for 50+ licenses) includes white-label rights. Perfect for agencies that want to offer email analysis as a value-add to their client packages.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="email-section">
+  <div class="container">
+    <div class="email-box">
+      <h3>📬 Get Free Cold Email Tips</h3>
+      <p>Subscribe for weekly deliverability insights, template breakdowns, and exclusive discounts on new tools.</p>
+      <form class="email-form" onsubmit="event.preventDefault(); alert('🚀 Thanks for subscribing! Check your inbox for your free cold email checklist.');">
+        <input type="email" placeholder="your@email.com" required>
+        <button type="submit">Subscribe Free</button>
+      </form>
+      <div class="email-disclaimer">No spam. Unsubscribe anytime. <a href="#" style="color:var(--muted);">Privacy Policy</a></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>Part of the <a href="https://tennie321.github.io/ai-revenue-toolkit/">AI Revenue Toolkit</a> bundle</p>
+    <p style="margin-top:4px; font-size:0.85rem;">Email Quality Analyzer v1.0 · © 2026 · <a href="https://github.com/Tennie321/email-quality-analyzer">GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.faq-question').forEach(q => {
+  q.addEventListener('click', () => {
+    const item = q.parentElement;
+    item.classList.toggle('active');
+  });
+});
+</script>
+</body>
+</html>

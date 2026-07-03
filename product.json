@@ -1,0 +1,43 @@
+{
+  "product_name": "Email Deliverability & Copy Quality Analyzer",
+  "version": "1.0",
+  "date": "2026-07-02",
+  "type": "Python CLI tool",
+  "format": "Python script (runs on Python 3.8+)",
+  "description": "A comprehensive CLI tool that analyzes cold email copy for spam triggers, readability, subject line effectiveness, sentiment, structure, and deliverability risk. Generates actionable improvement suggestions with a weighted overall score.",
+  "features": [
+    "Spam trigger detection (5 categories, 100+ trigger words/phrases)",
+    "Flesch Reading Ease & Flesch-Kincaid Grade Level analysis",
+    "Subject line effectiveness scoring (length, personalization, spam patterns)",
+    "Sentiment analysis (positive/negative word ratio)",
+    "Structure analysis (greeting, CTA, sign-off, personalization tokens)",
+    "Batch analysis mode for directory scanning",
+    "Interactive mode (paste & analyze)",
+    "Demo mode with sample templates (good vs. spammy)",
+    "JSON output for integration with other tools",
+    "CSV export for batch results"
+  ],
+  "price_standalone": "$12",
+  "price_bundle": "$37 (AI Revenue Toolkit bundle — 36% off $58)",
+  "file": "email_quality_analyzer.py",
+  "file_size_bytes": 25311,
+  "complementary_products": [
+    "Cold Email Swipe File PRO ($19)",
+    "Agency Proposal & Quote Builder ($17)",
+    "AI Outreach Score Tool"
+  ],
+  "target_audience": [
+    "AI automation agency owners sending cold emails",
+    "Freelance outreach specialists",
+    "Sales teams running email campaigns",
+    "Agency owners wanting to improve deliverability rates"
+  ],
+  "monetization_paths": [
+    "Gumroad download at $12 standalone",
+    "AI Revenue Toolkit bundle inclusion at $37",
+    "Free tier (limited) as email capture lead magnet",
+    "Wholesale to agencies at $7/unit (50+ qty)"
+  ],
+  "landing_page_url": "https://tennie321.github.io/email-quality-analyzer/",
+  "repo_url": "https://github.com/Tennie321/email-quality-analyzer"
+}
